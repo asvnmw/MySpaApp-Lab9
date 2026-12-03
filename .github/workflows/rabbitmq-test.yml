@@ -1,0 +1,41 @@
+name: RabbitMQ Communication Test
+
+on:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  rabbitmq-test:
+    runs-on: ubuntu-latest
+    services:
+      rabbitmq:
+        image: rabbitmq:3-management
+        ports:
+          - 5672:5672
+          - 15672:15672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - name: Проверка кода
+      uses: actions/checkout@v4
+
+    - name: Сборка образа приложения
+      run: docker build --no-cache -t rmq-app .
+
+    - name: Запуск контейнера приложения
+      run: |
+        docker run -d --name app-container \
+          --network host \
+          -p 8080:8080 \
+          rmq-app
+        sleep 20
+
+    - name: Отправка тестового сообщения и проверка логов
+      run: |
+        curl -X POST "http://localhost:8080/send?text=HelloFromCI"
+        sleep 5
+        docker logs app-container | grep "HelloFromCI" && echo "Сообщение успешно обработано!"
