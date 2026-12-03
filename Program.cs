@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MySpaApp.Components;
 using MySpaApp.Services;
 using MySpaApp.Hubs;
+using MySpaApp;
 
 var builder = WebApplication.CreateBuilder(args);
 
